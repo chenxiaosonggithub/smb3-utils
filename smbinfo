@@ -951,11 +951,16 @@ def cmd_notify(args):
         print("syscall failed: %s"%e)
         return False
 
-    thread = threading.Thread(target=notify_thread, args=(fd,))
-    thread.start()
+    threads = [
+        threading.Thread(target=notify_thread, args=(fd,), daemon=True),
+        threading.Thread(target=notify_thread, args=(fd,), daemon=True),
+    ]
+    for thread in threads:
+        thread.start()
 
     try:
-        thread.join()
+        for thread in threads:
+            thread.join()
     except KeyboardInterrupt:
         pass
     finally:
